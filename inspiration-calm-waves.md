@@ -14,13 +14,19 @@ follow "How to adapt it" below.
 
 ## What it is
 
-A relaxing full-screen dusk-seascape with layered animated waves and an inspirational quote that cross-fades to a new one every 5 minutes.
-
-<!-- FILL-IN (publishing agent): BEFORE reporting done, replace this comment
-with a one-paragraph overview of what this inspiration does for its user: the
-problem it solves, the main things it produces (pages, reports, automations),
-and what the user sees when it is running. Write for a reader who has never
-seen the original mind. -->
+Calm Waves is a single-page ambient web view -- a moment of quiet you can open
+in a browser tab. It solves nothing "productive"; its job is to give the user a
+calm, screensaver-like place to rest their eyes. When it is running, the user
+opens `/service/calm-waves/` and sees a full-screen dusk seascape: a
+twilight-blue sky gradient melting into a soft rose horizon with a warm radial
+glow, and three layers of smooth, sine-generated waves that drift sideways and
+bob gently up and down (tuned so the layers never cross and always cover the
+bottom edge). Centered above the water, an inspirational quote in a light serif
+cross-fades to a new one every 5 minutes. The quotes are shuffled fresh on each
+load, and clicking the quote advances to the next one early and resets the
+timer. It respects the OS "reduce motion" setting by holding the animation
+still. There is no dashboard, no data to manage, and nothing to log into -- the
+only thing it produces is the page itself.
 
 ## How it works
 
@@ -32,13 +38,33 @@ from the original mind onto a clean forever-claude-template base):
 - `supervisord.conf`
 - `uv.lock`
 
-<!-- FILL-IN (publishing agent): BEFORE reporting done, replace this comment
-with prose that makes the list above self-explanatory: for each included path,
-say what it is (an app or lib with code, a skill, data) and what role it plays.
-Then describe how the pieces wire together at runtime: which supervisord
-programs (in supervisord.conf) run them, which ports they listen on and how
-those are registered in forward_port.py (if applicable), and any scripts or
-services that connect them. -->
+What each path is:
+
+- `libs/calm_waves` -- the whole app, a small Python workspace library. Its
+  `src/calm_waves/runner.py` is a synchronous Flask service exposing three
+  routes: `GET /` serves the page, `GET /api/quotes` serves the raw quote
+  collection as JSON, and `GET /health` returns a status probe. Everything the
+  user sees lives in `src/calm_waves/assets/`: `index.html` is the entire
+  front-end (CSS for the sky/glow, plus JavaScript that generates the wave
+  paths, runs the drift/bob animation, fetches the quotes, rotates them on a
+  5-minute timer, handles click-to-advance, and honors reduced-motion), and
+  `quotes.json` holds the 46 curated quotes.
+- `pyproject.toml` -- the repo-root workspace file. It registers `calm-waves`
+  as a workspace member, adds it as a dependency, and declares it as a
+  workspace source, so `uv run calm-waves` resolves to the app's entry point.
+- `supervisord.conf` -- contains the `[program:calm-waves]` block that runs the
+  service under supervision.
+- `uv.lock` -- the lockfile, kept consistent with the wired `pyproject.toml`.
+
+How it wires together at runtime: supervisord starts the `calm-waves` program,
+whose command first runs `python3 scripts/forward_port.py --url
+http://localhost:8082 --name calm-waves` to register the app with the workspace
+proxy, then launches `uv run calm-waves`. The Flask app listens on
+`127.0.0.1:8082`; the `system_interface` proxy exposes it to the user at
+`/service/calm-waves/`, rewriting absolute paths and installing a scoped service
+worker so the page can serve from `/` and still work behind the prefix. The
+front-end calls its own `/api/quotes` endpoint to load the quote collection --
+there are no other moving parts.
 
 ## Prerequisites
 
@@ -47,20 +73,11 @@ INITIATE ITSELF during setup, before asking how to adapt -- for this
 inspiration to run against the new user's own accounts/data. One line per
 requirement, in this machine-readable form (greppable by `requires_`):
 
-<!-- FILL-IN (publishing agent): BEFORE reporting done, replace this comment
-with one line per requirement, using exactly these forms:
-
-- requires_permission: <latchkey scope> / <permission schema> (user-approved;
-  the adopting agent initiates this via a latchkey permission request during
-  setup -- it must not merely mention it)
-- requires_secret: <ENV_VAR or config key> (what it is for and where to put it)
-
-Derive the real values from the included code (e.g. every service the app
-calls through `latchkey curl`). Example:
-- requires_permission: slack-api / slack-read-all (user-approved; adopting
-  agent initiates during setup)
-If nothing is required, write exactly: "No prerequisites -- runs with no
-external permissions or secrets." -->
+No prerequisites -- runs with no external permissions or secrets. The app is
+fully self-contained: a Flask server serving a static page plus a bundled JSON
+quote file. There are no `requires_permission:` and no `requires_secret:`
+activation requirements -- it calls no external services and reads no accounts
+or credentials.
 
 ## How to adapt it
 
@@ -90,13 +107,28 @@ new mind. This is the `use-inspiration` skill's template path; in short:
 
 ## Holes
 
-<!-- FILL-IN (publishing agent): BEFORE reporting done, replace this comment
-with one bullet per hole: every ADAPTATION gap the adapter must decide or
-rewire -- stubbed integrations, hardcoded accounts/channels/ids, data that was
-not included, anything that will not work out of the box. For each, say what
-is missing and what a working replacement looks like. Do NOT list activation
-requirements here (permissions, tokens, accounts) -- those belong in
-"Prerequisites" above. If there are genuinely no holes, say so explicitly. -->
+This app runs out of the box; the "holes" are adaptation choices, not broken
+pieces:
+
+- **The quote collection is a fixed, hand-curated JSON file.** All 46 quotes
+  live in `libs/calm_waves/src/calm_waves/assets/quotes.json`. There is no admin
+  UI to add, edit, or remove them -- changing the collection means editing that
+  file directly (a coworker just opens it and edits the JSON). A working
+  replacement, if the user wants self-service editing, would be a small
+  edit-and-save page backed by a writable store; otherwise, editing the file is
+  the intended workflow.
+- **Quote attributions are commonly-cited, not source-verified.** The
+  author names attached to each quote are the popular attributions and have not
+  been checked against primary sources; some may be misattributed. An adapter who
+  cares about provenance should verify or re-source them.
+- **The look and timing are hardcoded in the page.** The color palette (sky
+  gradient, horizon glow, wave colors), the wave motion (count, amplitude,
+  drift/bob speeds), and the 5-minute rotation interval are all baked into
+  `libs/calm_waves/src/calm_waves/assets/index.html`. Retuning the mood means
+  editing the CSS/JS constants there -- there is no settings surface.
+- **Single-user, no persistence.** The app keeps no per-user state and no
+  server-side persistence; the quote order is shuffled in the browser on each
+  load. There is nothing to adapt for multi-user use unless the adapter adds it.
 
 ## Adaptation history
 
