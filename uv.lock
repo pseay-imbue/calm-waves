@@ -27,6 +27,7 @@ members = [
     "app-watcher",
     "bootstrap",
     "browser",
+    "calm-waves",
     "cloudflare-tunnel",
     "forever-claude-template",
     "host-backup",
@@ -479,6 +480,23 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/2d/85/aa72d1ffced7402fe41805519dab9935e9ce2bce18a10a55f2273ba8ba59/bubus-1.5.6.tar.gz", hash = "sha256:1a5456f0a576e86613a7bd66e819891b677778320b6e291094e339b0d9df2e0d", size = 60186, upload-time = "2025-08-30T18:20:43.032Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f5/54/23aae0681500a459fc4498b60754cb8ead8df964d8166e5915edb7e8136c/bubus-1.5.6-py3-none-any.whl", hash = "sha256:254ae37cd9299941f5e9d6afb11f8e3ce069f83e5b9476f88c6b2e32912f237d", size = 52121, upload-time = "2025-08-30T18:20:42.091Z" },
+]
+
+[[package]]
+name = "calm-waves"
+version = "0.1.0"
+source = { editable = "libs/calm_waves" }
+dependencies = [
+    { name = "flask" },
+    { name = "flask-sock" },
+    { name = "werkzeug" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "flask", specifier = ">=3.0" },
+    { name = "flask-sock", specifier = ">=0.7" },
+    { name = "werkzeug", specifier = ">=3.0" },
 ]
 
 [[package]]
@@ -1047,6 +1065,7 @@ dependencies = [
     { name = "app-watcher" },
     { name = "bootstrap" },
     { name = "browser" },
+    { name = "calm-waves" },
     { name = "cloudflare-tunnel" },
     { name = "host-backup" },
     { name = "imbue-common" },
@@ -1078,6 +1097,7 @@ requires-dist = [
     { name = "app-watcher", editable = "libs/app_watcher" },
     { name = "bootstrap", editable = "libs/bootstrap" },
     { name = "browser", editable = "libs/browser" },
+    { name = "calm-waves", editable = "libs/calm_waves" },
     { name = "cloudflare-tunnel", editable = "libs/cloudflare_tunnel" },
     { name = "host-backup", editable = "libs/host_backup" },
     { name = "imbue-common", editable = "vendor/mngr/libs/imbue_common" },

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Calm Waves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --abyss: #0a1a2f;
+    --dusk: #1b3a5b;
+    --horizon: #e8a598;
+    --glow: #f5c9a8;
+    --foam: #a8d0d8;
+    --ink: #f4f6f8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Cormorant", Georgia, serif;
+    color: var(--ink);
+    overflow: hidden;
+    background: var(--abyss);
+  }
+
+  /* Time-of-day sky: deep twilight melting into a soft rose horizon. */
+  .sky {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--abyss) 0%,
+      #123152 34%,
+      var(--dusk) 58%,
+      #6d5f78 78%,
+      var(--horizon) 100%
+    );
+    z-index: 0;
+  }
+
+  /* A single warm point low on the horizon -- the calm the eye settles on. */
+  .halo {
+    position: fixed;
+    left: 50%;
+    bottom: 40vh;
+    width: 46vw;
+    height: 46vw;
+    max-width: 620px;
+    max-height: 620px;
+    transform: translate(-50%, 50%);
+    background: radial-gradient(circle, rgba(245, 201, 168, 0.55) 0%, rgba(245, 201, 168, 0.12) 42%, transparent 68%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Layered parallax waves anchored to the bottom. */
+  /* Extends ~28px below the viewport (more than the largest bob) so each
+     wave's own fill always covers the bottom edge, even when it bobs up. */
+  .waves {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: -28px;
+    height: calc(58vh + 28px);
+    z-index: 1;
+  }
+  /* Outer layer bobs vertically; inner track drifts horizontally. */
+  .wave {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .wave-track {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200%;
+    height: 100%;
+  }
+  .wave-track svg { display: block; width: 50%; height: 100%; float: left; }
+
+  .wave-1 { opacity: 0.35; animation: bob 15s ease-in-out infinite; --bob: -14px; }
+  .wave-2 { opacity: 0.5;  animation: bob 11s ease-in-out infinite; --bob: -18px; animation-delay: -3.5s; }
+  .wave-3 { opacity: 0.92; animation: bob 13s ease-in-out infinite; --bob: -16px; animation-delay: -7s; }
+
+  .wave-1 .wave-track { animation: drift 74s linear infinite; }
+  .wave-2 .wave-track { animation: drift 54s linear infinite reverse; }
+  .wave-3 .wave-track { animation: drift 38s linear infinite; }
+
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(var(--bob)); }
+  }
+
+  /* The quote floats in the calm space above the water. */
+  .stage {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6vh 8vw 30vh;
+    text-align: center;
+  }
+
+  .quote {
+    width: min(90vw, 780px);
+    cursor: pointer;
+    transition: opacity 1.6s ease, transform 1.6s ease;
+  }
+  .quote.hidden { opacity: 0; transform: translateY(14px); }
+
+  .quote blockquote {
+    font-weight: 300;
+    font-size: clamp(1.7rem, 4.4vw, 3.4rem);
+    line-height: 1.22;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+    text-shadow: 0 2px 30px rgba(6, 18, 34, 0.45);
+  }
+
+  .quote .attr {
+    margin-top: 2.2rem;
+    font-family: "Inter", system-ui, sans-serif;
+    font-weight: 500;
+    font-size: 0.72rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: rgba(244, 246, 248, 0.7);
+  }
+  .quote .attr::before {
+    content: "";
+    display: block;
+    width: 34px;
+    height: 1px;
+    margin: 0 auto 1.2rem;
+    background: rgba(244, 246, 248, 0.4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wave, .wave-track { animation: none !important; }
+    .quote { transition: opacity 0.5s ease; }
+    .quote.hidden { transform: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="sky"></div>
+  <div class="halo"></div>
+
+  <div class="waves" aria-hidden="true">
+    <div class="wave wave-1" data-periods="2" data-amp="24" data-base="95" data-fill="#4f6f88"><div class="wave-track"></div></div>
+    <div class="wave wave-2" data-periods="3" data-amp="18" data-base="175" data-fill="#2c4f6b"><div class="wave-track"></div></div>
+    <div class="wave wave-3" data-periods="4" data-amp="13" data-base="250" data-fill="#122f47"><div class="wave-track"></div></div>
+  </div>
+
+  <main class="stage">
+    <figure class="quote" id="quote" title="Click for another">
+      <blockquote id="quote-text"></blockquote>
+      <figcaption class="attr" id="quote-attr"></figcaption>
+    </figure>
+  </main>
+
+<script>
+  // Build each wave as a true sine over an integer number of periods across the
+  // 1440-wide tile, so the two tiled copies meet at matching height AND matching
+  // slope -- the drift loops with no seam or choppiness.
+  const WAVE_W = 1440, WAVE_H = 320, WAVE_SAMPLES = 240;
+  function wavePath(periods, amp, base) {
+    let d = "M0," + base.toFixed(2);
+    for (let i = 1; i <= WAVE_SAMPLES; i++) {
+      const x = (WAVE_W * i) / WAVE_SAMPLES;
+      const y = base - amp * Math.sin((2 * Math.PI * periods * x) / WAVE_W);
+      d += " L" + x.toFixed(2) + "," + y.toFixed(2);
+    }
+    return d + " L" + WAVE_W + "," + WAVE_H + " L0," + WAVE_H + " Z";
+  }
+  for (const w of document.querySelectorAll(".wave")) {
+    const d = wavePath(+w.dataset.periods, +w.dataset.amp, +w.dataset.base);
+    const svg =
+      '<svg viewBox="0 0 ' + WAVE_W + " " + WAVE_H + '" preserveAspectRatio="none">' +
+      '<path fill="' + w.dataset.fill + '" d="' + d + '"/></svg>';
+    w.querySelector(".wave-track").innerHTML = svg + svg;
+  }
+
+  const ROTATE_MS = 5 * 60 * 1000; // a fresh quote every 5 minutes
+  const FADE_MS = 1600;            // matches the .quote opacity transition
+  const el = document.getElementById("quote");
+  const textEl = document.getElementById("quote-text");
+  const attrEl = document.getElementById("quote-attr");
+
+  let quotes = [];
+  let i = 0;
+  let timer = null;
+
+  function shuffle(a) {
+    for (let k = a.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [a[k], a[j]] = [a[j], a[k]];
+    }
+    return a;
+  }
+
+  function render(q) {
+    textEl.textContent = q.text;
+    attrEl.textContent = q.author;
+  }
+
+  function advance() {
+    if (!quotes.length) return;
+    el.classList.add("hidden");
+    setTimeout(() => {
+      i = (i + 1) % quotes.length;
+      render(quotes[i]);
+      el.classList.remove("hidden");
+    }, FADE_MS);
+  }
+
+  function scheduleRotation() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(advance, ROTATE_MS);
+  }
+
+  // A gentle click anywhere brings the next quote and restarts the 5-minute clock.
+  el.addEventListener("click", () => { advance(); scheduleRotation(); });
+
+  fetch("api/quotes")
+    .then((r) => r.json())
+    .then((data) => {
+      quotes = shuffle(data.slice());
+      render(quotes[0]);
+      requestAnimationFrame(() => el.classList.remove("hidden"));
+      scheduleRotation();
+    })
+    .catch(() => {
+      textEl.textContent = "Breathe. The quotes will be along in a moment.";
+      requestAnimationFrame(() => el.classList.remove("hidden"));
+    });
+</script>
+</body>
+</html>
